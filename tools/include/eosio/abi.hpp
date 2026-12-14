@@ -30,14 +30,6 @@ struct abi_action {
    bool operator<(const abi_action& s) const { return name < s.name; }
 };
 
-struct abi_call {
-   std::string name;
-   std::string type;
-   uint64_t    id = 0;  // internal short ID of `name`
-   std::string result_type;
-   bool operator<(const abi_call& s) const { return name < s.name; }
-};
-
 struct abi_table {
    std::string name;
    std::string type;
@@ -69,43 +61,19 @@ struct abi_action_result {
    bool operator<(const abi_action_result& ar) const { return name < ar.name; }
 };
 
-struct version_t {
-   uint8_t major = 0;
-   uint8_t minor = 0;
-
-   version_t(uint8_t major, uint8_t minor)
-      : major(major)
-      , minor(minor) {}
-
-   friend bool operator<(const version_t& a, const version_t& b) {
-      return std::tie(a.major, a.minor) < std::tie(b.major, b.minor);
-   }
-   friend bool operator==(const version_t& a, const version_t& b) {
-      return std::tie(a.major, a.minor) == std::tie(b.major, b.minor);
-   }
-
-   void set_min(version_t o) {
-      if (*this < o)
-         *this = o;
-   }
-
-   std::string str() const { return std::to_string(major) + "." + std::to_string(minor); }
-};
-
 /// From eosio libraries/chain/include/eosio/chain/abi_def.hpp
 struct abi {
-   version_t                              version{1,2}; // base version is 1.2, add features (bitset, sync calls) push to 1.3
+   int version_major = 1;
+   int version_minor = 1;
+   std::string version_string()const { return std::string("eosio::abi/")+std::to_string(version_major)+"."+std::to_string(version_minor); }
    std::set<abi_struct>                   structs;
    std::set<abi_typedef>                  typedefs;
    std::set<abi_action>                   actions;
-   std::set<abi_call>                     calls;
    std::set<abi_table>                    tables;
    std::set<abi_variant>                  variants;
    std::vector<abi_ricardian_clause_pair> ricardian_clauses;
    std::vector<abi_error_message>         error_messages;
    std::set<abi_action_result>            action_results;
-
-   std::string version_string() const { return std::string("eosio::abi/")+version.str(); }
 };
 
 inline void dump( const abi& abi ) {

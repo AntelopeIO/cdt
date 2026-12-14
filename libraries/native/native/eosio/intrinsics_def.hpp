@@ -7,13 +7,13 @@
 #include <eosio/crypto_bls_ext.h>
 #include <eosio/db.h>
 #include <eosio/instant_finality.h>
-#include <eosio/call.h>
 #include <eosio/permission.h>
 #include <eosio/print.h>
 #include <eosio/privileged.h>
 #include <eosio/system.h>
 #include <eosio/transaction.h>
 #include <eosio/types.h>
+#include <eosio/security_group.h>
 
 #include <type_traits>
 #include <functional>
@@ -164,6 +164,10 @@ intrinsic_macro(cancel_deferred) \
 intrinsic_macro(get_context_free_data) \
 intrinsic_macro(get_sender) \
 intrinsic_macro(set_action_return_value) \
+intrinsic_macro(add_security_group_participants) \
+intrinsic_macro(remove_security_group_participants) \
+intrinsic_macro(in_active_security_group) \
+intrinsic_macro(get_active_security_group) \
 intrinsic_macro(blake2_f) \
 intrinsic_macro(sha3) \
 intrinsic_macro(k1_recover) \
@@ -181,11 +185,7 @@ intrinsic_macro(bls_g2_map) \
 intrinsic_macro(bls_fp_mod) \
 intrinsic_macro(bls_fp_mul) \
 intrinsic_macro(bls_fp_exp) \
-intrinsic_macro(set_finalizers) \
-intrinsic_macro(call) \
-intrinsic_macro(get_call_return_value) \
-intrinsic_macro(get_call_data) \
-intrinsic_macro(set_call_return_value)
+intrinsic_macro(set_finalizers)
 
 #define CREATE_ENUM(name) \
    name,

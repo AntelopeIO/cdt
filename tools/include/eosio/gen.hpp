@@ -13,7 +13,6 @@
 #include <vector>
 #include <string>
 #include <map>
-#include <unordered_map>
 #include <regex>
 #include <utility>
 #include <variant>
@@ -191,18 +190,6 @@ struct generation_utils {
       if (!tmp.empty())
          return tmp;
       return decl->getNameAsString();
-   }
-   static inline std::string get_call_name( const clang::CXXMethodDecl* decl ) {
-      auto tmp = decl->getEosioCallAttr()->getName();
-      if (!tmp.empty())
-         return tmp;
-      return decl->getNameAsString();
-   }
-   static inline std::string get_call_name( const clang::CXXRecordDecl* decl ) {
-      auto tmp = decl->getEosioCallAttr()->getName();
-      if (!tmp.empty())
-         return tmp;
-      return decl->getName();
    }
    static inline std::string get_notify_pair( const clang::CXXMethodDecl* decl ) {
       std::string notify_pair = "";
@@ -433,7 +420,7 @@ struct generation_utils {
    }
 
    std::string _translate_type( const std::string& t ) {
-      static std::unordered_map<std::string, std::string> translation_table =
+      static std::map<std::string, std::string> translation_table =
       {
          {"unsigned __int128", "uint128"},
          {"__int128", "int128"},
@@ -485,10 +472,11 @@ struct generation_utils {
          {"fixed_bytes_64", "checksum512"}
       };
 
-      if (auto it = translation_table.find(t); it != translation_table.end())
-         return it->second;
+      auto ret = translation_table[t];
 
-      return t;
+      if (ret == "")
+         return t;
+      return ret;
    }
 
    inline std::string replace_in_name( std::string name ) {
@@ -776,8 +764,7 @@ struct generation_utils {
          "symbol",
          "symbol_code",
          "asset",
-         "extended_asset",
-         "bitset"
+         "extended_asset"
       };
       return builtins.count(_translate_type(t)) >= 1;
    }
