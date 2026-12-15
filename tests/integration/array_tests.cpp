@@ -42,7 +42,7 @@ BOOST_FIXTURE_TEST_CASE( std_array_param, tester ) try {
    // ----------------------
    BOOST_CHECK_EXCEPTION( push_action("test"_n, "testpa"_n, "test"_n, mvo()("input", {1,2,3})),
                           pack_exception,
-                          fc_exception_message_starts_with("Incorrect number of values provided (4) for fixed-size (3) array type"));
+                          fc_exception_message_starts_with("Incorrect number of values provided (3) for fixed-size (4) array type"));
 
    produce_block();
 } FC_LOG_AND_RETHROW()
