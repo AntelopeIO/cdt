@@ -6,6 +6,8 @@ on:
       - main
       - "release/*"
   pull_request:
+  schedule:
+    - cron: '0 8 * * 0'
   workflow_dispatch:
     inputs:
       override-antelope-spring-dev:
@@ -23,11 +25,32 @@ permissions:
   packages: write
   contents: read
 
+concurrency:
+  group: ${{github.workflow}}-${{github.event.pull_request.number || github.run_id}}
+  cancel-in-progress: ${{github.event_name == 'pull_request'}}
+
 defaults:
   run:
     shell: bash
 
 jobs:
+  test-set:
+    name: Choose Test Set
+    runs-on: ubuntu-latest
+    outputs:
+      platform-list: ${{steps.choose.outputs.platform-list}}
+    steps:
+      - name: Choose light or full set
+        id: choose
+        env:
+          FULL_SUITE: ${{github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || startsWith(github.base_ref || github.ref_name, 'release/')}}
+        run: |
+          if [[ "$FULL_SUITE" == true ]]; then
+            echo 'platform-list=["ubuntu20", "ubuntu22", "ubuntu22-llvm", "ubuntu24"]' >> $GITHUB_OUTPUT
+          else
+            echo 'platform-list=["ubuntu22", "ubuntu22-llvm"]' >> $GITHUB_OUTPUT
+          fi
+
   platform-cache:
     name: Platform Cache
     uses: AntelopeIO/platform-cache-workflow/.github/workflows/platformcache.yaml@v1
@@ -63,11 +86,11 @@ jobs:
 
   Build:
     name: Build & Test
-    needs: [platform-cache, versions]
+    needs: [test-set, platform-cache, versions]
     strategy:
       fail-fast: false
       matrix:
-        platform: [ubuntu20, ubuntu22, ubuntu22-llvm, ubuntu24]
+        platform: ${{fromJSON(needs.test-set.outputs.platform-list)}}
     runs-on: ["self-hosted", "enf-x86-beefy"]
     container: ${{fromJSON(needs.platform-cache.outputs.platforms)[matrix.platform].image}}
     steps:
